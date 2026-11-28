@@ -28,6 +28,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 class BPFWE_Filter_Widget extends \Elementor\Widget_Base {
 
 	/**
+	 * Get frontend settings, with the target selector reduced to a plain CSS selector.
+	 *
+	 * @return array
+	 */
+	public function get_frontend_settings() {
+		return \BPFWE\Inc\Classes\BPFWE_Helper::sanitize_frontend_target_settings( parent::get_frontend_settings() );
+	}
+
+	/**
 	 * Get widget name.
 	 *
 	 * Retrieve Filter Widget widget name.
@@ -5580,12 +5589,12 @@ class BPFWE_Filter_Widget extends \Elementor\Widget_Base {
 								$post_ids = $facet_post_ids;
 							} else {
 								$all_posts_args = array(
-									'posts_per_page'         => -1,
-									'post_type'              => 'targeted_widget' === $settings['filter_post_type'] ? 'any' : $settings['filter_post_type'],
-									'no_found_rows'          => true,
-									'fields'                 => 'ids',
-									'meta_key'               => $item['meta_key'],
-									'suppress_filters'       => false,
+									'posts_per_page' => -1,
+									'post_type'      => 'targeted_widget' === $settings['filter_post_type'] ? 'any' : $settings['filter_post_type'],
+									'no_found_rows'  => true,
+									'fields'         => 'ids',
+									'meta_key'       => $item['meta_key'],
+									'suppress_filters' => false,
 									'update_post_meta_cache' => false,
 									'update_post_term_cache' => false,
 								);
@@ -6163,12 +6172,12 @@ class BPFWE_Filter_Widget extends \Elementor\Widget_Base {
 								$post_ids = $facet_post_ids;
 							} else {
 								$all_posts_args = array(
-									'posts_per_page'         => -1,
-									'post_type'              => 'targeted_widget' === $settings['filter_post_type'] ? 'any' : $settings['filter_post_type'],
-									'no_found_rows'          => true,
-									'fields'                 => 'ids',
-									'meta_key'               => $item['meta_key'],
-									'suppress_filters'       => false,
+									'posts_per_page' => -1,
+									'post_type'      => 'targeted_widget' === $settings['filter_post_type'] ? 'any' : $settings['filter_post_type'],
+									'no_found_rows'  => true,
+									'fields'         => 'ids',
+									'meta_key'       => $item['meta_key'],
+									'suppress_filters' => false,
 									'update_post_meta_cache' => false,
 									'update_post_term_cache' => false,
 								);

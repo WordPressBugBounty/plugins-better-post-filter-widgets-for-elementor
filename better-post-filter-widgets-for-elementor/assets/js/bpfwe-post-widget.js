@@ -277,25 +277,25 @@
 					var shortcodeFilterSelector = '.bpfwe-feed-filters[data-feed-id="' + wID + '"]';
 					var shortcodeAnchorSelector = '.bpfwe-feed-anchor-filters[data-feed-id="' + wID + '"]';
 
-					var $filters = $( '<div class="' + filterClass + '"></div>' );
-					var $allLink = $( '<a href="#" class="external button button-round button-fill sort-all active">All</a>' );
+					var $filters = $( '<div></div>' ).addClass( filterClass );
+					var $allLink = $( '<a href="#" class="external button button-round button-fill sort-all active"></a>' ).text( 'All' );
 					$filters.append( $allLink );
 
 					allTerms.forEach( original => {
 						var slug = termToSlug[ original ];
 						var display = termToTitle[ original ] || original;
 
-						var $link = $( '<a href="#" class="external button button-round button-fill sort-' + slug + '">' + display + '</a>' );
+						var $link = $( '<a href="#" class="external button button-round button-fill"></a>' ).addClass( 'sort-' + slug ).text( display );
 						$filters.append( $link );
 					} );
 
-					var $anchorFilters = $( '<div class="' + anchorFilterClass + '"></div>' );
+					var $anchorFilters = $( '<div></div>' ).addClass( anchorFilterClass );
 
 					allTerms.forEach( original => {
 						var slug = termToSlug[ original ];
 						var display = termToTitle[ original ] || original;
 
-						var $link = $( '<a href="#' + slug + '" class="external button button-round button-fill sort-' + slug + '">' + display + '</a>' );
+						var $link = $( '<a class="external button button-round button-fill"></a>' ).attr( 'href', '#' + slug ).addClass( 'sort-' + slug ).text( display );
 						$anchorFilters.append( $link );
 					} );
 
@@ -655,7 +655,7 @@
 
 						if (isLoadMore) {
 							ajaxPagination.success = function (html) {
-								const content = $(html).find(innerContainer);
+								const content = $( $.parseHTML( html, document.implementation.createHTMLDocument( '' ) ) ).find(innerContainer);
 								const oldContent = postContainer.find('.elementor-grid').children().clone();
 
 								postContainer.empty().append(content);
@@ -669,7 +669,7 @@
 							};
 						} else {
 							ajaxPagination.success = function (html) {
-								const content = $(html).find(innerContainer);
+								const content = $( $.parseHTML( html, document.implementation.createHTMLDocument( '' ) ) ).find(innerContainer);
 
 								postContainer.empty().append(content);
 								postContainer.hide().show().removeClass('load');

@@ -333,7 +333,7 @@ class BPFWE_Ajax {
 
 		$template_id      = ! empty( $params['template_id'] ) ? absint( $params['template_id'] ) : '';
 		$page_id          = ! empty( $params['page_id'] ) ? absint( $params['page_id'] ) : '';
-		$current_url      = ! empty( $params['current_url'] ) ? sanitize_text_field( wp_unslash( $params['current_url'] ) ) : home_url( '/' );
+		$current_url      = ! empty( $params['current_url'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( $params['current_url'] ) ), home_url( '/' ) ) : home_url( '/' );
 		$widget_id        = ! empty( $params['widget_id'] ) ? sanitize_key( $params['widget_id'] ) : '';
 		$filter_widget_id = ! empty( $params['filter_widget'] ) ? sanitize_text_field( $params['filter_widget'] ) : '';
 		$inject_id        = ! empty( $params['inject_id'] ) ? sanitize_text_field( $params['inject_id'] ) : '';

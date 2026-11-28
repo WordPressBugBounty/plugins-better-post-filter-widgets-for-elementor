@@ -87,11 +87,51 @@ class BPFWE_Helper {
 	 * @return string Selector, or an empty string when no target is set.
 	 */
 	public static function bpfwe_get_target_selector( $settings ) {
-		if ( ! empty( $settings['target_widget'] ) ) {
-			return (string) $settings['target_widget'];
+		$target_widget = self::sanitize_target_selector( $settings['target_widget'] ?? '', 'target_widget' );
+
+		if ( '' !== $target_widget ) {
+			return $target_widget;
 		}
 
-		return ! empty( $settings['target_selector'] ) ? (string) $settings['target_selector'] : '';
+		return self::sanitize_target_selector( $settings['target_selector'] ?? '', 'target_selector' );
+	}
+
+	/**
+	 * Reduce a target setting to a plain CSS selector.
+	 *
+	 * @param mixed  $value Saved setting value.
+	 * @param string $key   'target_widget' or 'target_selector'.
+	 * @return string Selector, or an empty string when the value is not usable.
+	 */
+	public static function sanitize_target_selector( $value, $key = 'target_selector' ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		if ( 'target_widget' === $key ) {
+			return preg_match( '/^\[data-id="[a-z0-9]+"\]$/i', $value ) ? $value : '';
+		}
+
+		// Entities are decoded first, since the browser decodes them before the value reaches JS.
+		$value = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+		return trim( str_replace( [ '<', '>' ], '', $value ) );
+	}
+
+	/**
+	 * Sanitize target settings in a widget's frontend (data-settings) settings.
+	 *
+	 * @param array $settings Frontend settings.
+	 * @return array
+	 */
+	public static function sanitize_frontend_target_settings( $settings ) {
+		foreach ( [ 'target_widget', 'target_selector' ] as $key ) {
+			if ( isset( $settings[ $key ] ) ) {
+				$settings[ $key ] = self::sanitize_target_selector( $settings[ $key ], $key );
+			}
+		}
+
+		return $settings;
 	}
 
 	/**

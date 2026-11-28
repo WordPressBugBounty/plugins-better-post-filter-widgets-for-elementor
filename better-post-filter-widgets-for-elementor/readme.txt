@@ -3,9 +3,9 @@ Contributors: nomade123456
 Donate link: https://wpsmartwidgets.com/donate/
 Tags: elementor, woocommerce, product filter, post filter, ajax filter
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.2
+Stable tag: 1.9.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -139,6 +139,13 @@ This plugin includes both compressed and uncompressed versions of CSS and JavaSc
 
 == Changelog ==
 
+= 1.9.3 – 2026-11-28 =
+
+* Tweak: Confirmed compatibility with WordPress 7.2.
+* Fix: The Custom Target Selector now only accepts CSS selectors.
+* Fix: The search page post-type parameter now only accepts publicly viewable post types.
+* Security: Hardened selected-term pills, feed layout term links and paginated content loading.
+
 = 1.9.2 – 2026-10-25 =
 
 * Fix: Filtering no longer causes a critical error when the Custom Fonts plugin is active.
@@ -203,6 +210,6 @@ For full changelog, see [Changelog](https://wpsmartwidgets.com/doc/better-post-a
 
 == Upgrade Notice ==
 
-= 1.9.2 =
+= 1.9.3 =
 
-Fixes a fatal error with the Custom Fonts plugin and improves dynamic tags.
+Improves how the Filter, Search and Sorting widgets handle target selectors and the search page post type. Confirmed compatibility with WordPress 7.2. Updating is recommended.
