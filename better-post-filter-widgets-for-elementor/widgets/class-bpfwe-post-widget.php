@@ -9328,6 +9328,14 @@ class BPFWE_Post_Widget extends \Elementor\Widget_Base {
 			}
 		}
 
+		// Editor renders run inside wp-admin (post.php, admin-ajax.php); point the links at the edited page instead.
+		if ( is_admin() && false !== strpos( (string) $base, '/wp-admin/' ) ) {
+			$permalink = get_permalink();
+			if ( $permalink ) {
+				$base = add_query_arg( 'page_num', '%#%', $permalink );
+			}
+		}
+
 		return [ $base, $current_page ];
 	}
 
@@ -9759,7 +9767,7 @@ class BPFWE_Post_Widget extends \Elementor\Widget_Base {
 						$html_content = str_replace( '#IMAGE#', $image, $html_content );
 
 						echo '<' . esc_attr( $post_html_tag ) . ' class="' . esc_attr( implode( ' ', array_filter( [ 'post-wrapper', $attrs['post']['class'] ] ) ) ) . '" ' . $attrs['post']['attributes'] . ' data-post-id="' . esc_attr( $post_id ) . '" ' . ( $feed_terms ? 'data-term="' . esc_attr( $feed_terms ) . '"' : '' ) . '><div class="inner-content">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						echo wp_kses_post( $html_content );
+						echo BPFWE_Helper::strip_reserved_classes( wp_kses_post( $html_content ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 						echo '
 						</div>
 						</' . esc_attr( $post_html_tag ) . '>';
@@ -10319,7 +10327,7 @@ class BPFWE_Post_Widget extends \Elementor\Widget_Base {
 						$html_content = str_replace( '#EXCERPT#', wp_trim_words( get_the_author_meta( 'description', $user->ID ), 20 ), $html_content );
 
 						echo '<' . esc_attr( $post_html_tag ) . ' class="' . esc_attr( implode( ' ', array_filter( [ 'post-wrapper', $attrs['post']['class'] ] ) ) ) . '" ' . $attrs['post']['attributes'] . ' data-post-id="' . esc_attr( $bpfwe_user_id ) . '"><div class="inner-content">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						echo wp_kses_post( $html_content );
+						echo BPFWE_Helper::strip_reserved_classes( wp_kses_post( $html_content ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 						echo '</div>
 						</' . esc_attr( $post_html_tag ) . '>
 						';
@@ -10725,7 +10733,7 @@ class BPFWE_Post_Widget extends \Elementor\Widget_Base {
 
 						echo '
 						<' . esc_attr( $post_html_tag ) . ' class="' . esc_attr( implode( ' ', array_filter( [ 'post-wrapper', $attrs['post']['class'] ] ) ) ) . '" ' . $attrs['post']['attributes'] . ' data-post-id="' . esc_attr( $bpfwe_term_id ) . '"><div class="inner-content">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						echo wp_kses_post( $html_content );
+						echo BPFWE_Helper::strip_reserved_classes( wp_kses_post( $html_content ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 						echo '
 						</div>
 						</' . esc_attr( $post_html_tag ) . '>

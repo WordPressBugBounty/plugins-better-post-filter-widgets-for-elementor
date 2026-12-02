@@ -564,6 +564,32 @@ class BPFWE_Helper {
 	}
 
 	/**
+	 * Remove the plugin's pager classes from markup written by limited authors.
+	 *
+	 * @param string $html Markup already passed through wp_kses_post().
+	 * @return string
+	 */
+	public static function strip_reserved_classes( $html ) {
+		if ( self::is_trusted_tag_author() || ! class_exists( '\WP_HTML_Tag_Processor' ) || false === stripos( $html, 'class' ) ) {
+			return $html;
+		}
+
+		$reserved  = [ 'pagination', 'pagination-filter', 'page-numbers', 'next', 'prev', 'load-more', 'load-more-filter', 'bpfwe-load-more-anchor' ];
+		$processor = new \WP_HTML_Tag_Processor( $html );
+
+		while ( $processor->next_tag() ) {
+			if ( null === $processor->get_attribute( 'class' ) ) {
+				continue;
+			}
+			foreach ( $reserved as $class_name ) {
+				$processor->remove_class( $class_name );
+			}
+		}
+
+		return $processor->get_updated_html();
+	}
+
+	/**
 	 * Whether a dynamic tag may read site options.
 	 *
 	 * @return bool

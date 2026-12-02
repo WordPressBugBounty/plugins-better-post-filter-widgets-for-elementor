@@ -635,7 +635,51 @@
 
 					post_count();
 
+					// Pager links from the plugin's own nav only, never from post content.
+					function ownPagerLinks(selector) {
+						var $nav = postContainer.find('nav.pagination').filter(function () {
+							var $parent = $(this).parent();
+							return $parent.is('.post-container-inner, .post-container') && $parent.closest('.post-container')[0] === postContainer[0];
+						}).last();
+
+						return $nav.find(selector);
+					}
+
+					function sameOriginUrl(href) {
+						if (!href) return null;
+						var url;
+						try {
+							url = new URL(href, window.location.href);
+						} catch (err) {
+							return null;
+						}
+						if (url.origin !== window.location.origin) return null;
+						return url.href;
+					}
+
+					function cancelPageLoad() {
+						postContainer.removeClass('load');
+						loader.hide();
+						ajaxInProgress = false;
+					}
+
+					// Parsed grid from the response, or null when a redirect left the site.
+					function parsePageContent(html, xhr) {
+						if (xhr && xhr.responseURL && !sameOriginUrl(xhr.responseURL)) {
+							return null;
+						}
+						return $( $.parseHTML( html, document.implementation.createHTMLDocument( '' ) ) ).find(innerContainer);
+					}
+
 					function loadPageNew(page_url) {
+						page_url = sameOriginUrl(page_url);
+						if (!page_url) {
+							cancelPageLoad();
+							return;
+						}
+
+						var pageXhr = null;
+
 						const isLoadMore = paginationType === 'infinite' || paginationType === 'load_more';
 						const loadMoreButton = $element.find('.load-more');
 
@@ -648,6 +692,10 @@
 							url: page_url,
 							async: true,
 							dataType: 'html',
+							xhr: function () {
+								pageXhr = $.ajaxSettings.xhr();
+								return pageXhr;
+							},
 							error: function (jqXHR, textStatus, errorThrown) {
 								console.log('AJAX request failed: ' + textStatus + ', ' + errorThrown);
 							}
@@ -655,7 +703,11 @@
 
 						if (isLoadMore) {
 							ajaxPagination.success = function (html) {
-								const content = $( $.parseHTML( html, document.implementation.createHTMLDocument( '' ) ) ).find(innerContainer);
+								const content = parsePageContent(html, pageXhr);
+								if (!content) {
+									cancelPageLoad();
+									return;
+								}
 								const oldContent = postContainer.find('.elementor-grid').children().clone();
 
 								postContainer.empty().append(content);
@@ -669,7 +721,11 @@
 							};
 						} else {
 							ajaxPagination.success = function (html) {
-								const content = $( $.parseHTML( html, document.implementation.createHTMLDocument( '' ) ) ).find(innerContainer);
+								const content = parsePageContent(html, pageXhr);
+								if (!content) {
+									cancelPageLoad();
+									return;
+								}
 
 								postContainer.empty().append(content);
 								postContainer.hide().show().removeClass('load');
@@ -780,6 +836,9 @@
 							if ($(this).closest('.pagination-filter').length) {
 								return;
 							}
+							if (ownPagerLinks('a').index(this) === -1 || !sameOriginUrl($(this).attr('href'))) {
+								return;
+							}
 							e.preventDefault();
 							postContainer.addClass('load');
 							if (postContainer.hasClass('shortcode') || postContainer.hasClass('template')) {
@@ -798,8 +857,10 @@
 								return;
 							}
 							e.preventDefault();
+							var $next = ownPagerLinks('a.next');
+							if (!$next.length) return;
 							ajaxInProgress = true;
-							$element.find('.pagination a.next').click();
+							$next.click();
 						}
 					);
 
@@ -821,7 +882,7 @@
 										entries.forEach(
 											function (entry) {
 												if (entry.isIntersecting) {
-													var $paginationNext = $element.find('.pagination a.next');
+													var $paginationNext = ownPagerLinks('a.next');
 
 													if (!ajaxInProgress && $paginationNext.length) {
 														ajaxInProgress = true;
@@ -831,7 +892,7 @@
 											}
 										);
 
-										var $paginationNext = $element.find('.pagination a.next');
+										var $paginationNext = ownPagerLinks('a.next');
 										if (!$paginationNext.length) {
 											postWidgetObservers[ widgetID ].unobserve($paginationElement.get(0));
 											postWidgetObservers[ widgetID ] = null;

@@ -5,7 +5,7 @@ Tags: elementor, woocommerce, product filter, post filter, ajax filter
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.3
+Stable tag: 1.9.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -139,6 +139,11 @@ This plugin includes both compressed and uncompressed versions of CSS and JavaSc
 
 == Changelog ==
 
+= 1.9.4 – 2026-12-01 =
+
+* Fix: Post widget pagination, load more and infinite scroll now only follow the widget's own page links on the same site.
+* Fix: Post widget page links in the Elementor editor preview now point to the page being edited.
+
 = 1.9.3 – 2026-11-28 =
 
 * Tweak: Confirmed compatibility with WordPress 7.2.
@@ -210,6 +215,6 @@ For full changelog, see [Changelog](https://wpsmartwidgets.com/doc/better-post-a
 
 == Upgrade Notice ==
 
-= 1.9.3 =
+= 1.9.4 =
 
-Improves how the Filter, Search and Sorting widgets handle target selectors and the search page post type. Confirmed compatibility with WordPress 7.2. Updating is recommended.
+Improves how the Post widget loads further pages with pagination, load more and infinite scroll. Updating is recommended.
